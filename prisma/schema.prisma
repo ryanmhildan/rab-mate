@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  MEMBER
+}
+
+enum KopMode {
+  GENERATED // dibangun dari logo + data perusahaan
+  IMAGE // gambar kop surat utuh yang diunggah user
+}
+
+enum ProjectStatus {
+  DRAFT
+  BERJALAN
+  SELESAI
+  BATAL
+}
+
+enum InvoiceStatus {
+  DRAFT
+  TERKIRIM
+  LUNAS
+  BATAL
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  memberships  Membership[]
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  docCode   String   @default("PT") // kode singkat di nomor dokumen, mis. 001/RAB/ABC/XI/2026
+  address   String   @default("")
+  city      String   @default("") // untuk "Jakarta, 22 November 2026"
+  phone     String   @default("")
+  email     String   @default("")
+  website   String   @default("")
+  npwp      String   @default("")
+
+  bankName    String @default("")
+  bankAccount String @default("")
+  bankHolder  String @default("")
+
+  signerName  String @default("")
+  signerTitle String @default("Direktur")
+
+  defaultTaxPercent Decimal @default(11) @db.Decimal(5, 2)
+
+  kopMode       KopMode @default(GENERATED)
+  kopImageId    String?
+  logoImageId   String?
+  stampImageId  String?
+  signatureImageId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships Membership[]
+  assets      Asset[]
+  clients     Client[]
+  projects    Project[]
+}
+
+model Membership {
+  id        String  @id @default(cuid())
+  userId    String
+  companyId String
+  role      Role    @default(OWNER)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, companyId])
+}
+
+/// Gambar milik perusahaan (kop, logo, cap, tanda tangan). Disimpan di DB agar portabel.
+model Asset {
+  id        String   @id @default(cuid())
+  companyId String
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+model Client {
+  id            String    @id @default(cuid())
+  companyId     String
+  name          String
+  contactPerson String    @default("")
+  contactTitle  String    @default("")
+  address       String    @default("")
+  phone         String    @default("")
+  email         String    @default("")
+  createdAt     DateTime  @default(now())
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  projects      Project[]
+
+  @@index([companyId])
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  companyId   String
+  clientId    String?
+  name        String
+  location    String        @default("")
+  description String        @default("")
+  status      ProjectStatus @default(DRAFT)
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  company  Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  client   Client?   @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  rab      Rab?
+  invoices Invoice[]
+  basts    Bast[]
+
+  @@index([companyId])
+}
+
+model Rab {
+  id              String       @id @default(cuid())
+  projectId       String       @unique
+  number          String
+  date            DateTime     @default(now())
+  title           String       @default("Rencana Anggaran Biaya")
+  discountAmount  Decimal      @default(0) @db.Decimal(18, 2)
+  taxPercent      Decimal      @default(11) @db.Decimal(5, 2)
+  notes           String       @default("")
+  updatedAt       DateTime     @updatedAt
+  project         Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sections        RabSection[]
+}
+
+model RabSection {
+  id     String    @id @default(cuid())
+  rabId  String
+  order  Int
+  name   String
+  rab    Rab       @relation(fields: [rabId], references: [id], onDelete: Cascade)
+  items  RabItem[]
+
+  @@index([rabId])
+}
+
+model RabItem {
+  id          String     @id @default(cuid())
+  sectionId   String
+  order       Int
+  description String
+  volume      Decimal    @db.Decimal(18, 3)
+  unit        String
+  unitPrice   Decimal    @db.Decimal(18, 2)
+  section     RabSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@index([sectionId])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  projectId      String
+  number         String
+  title          String        @default("")
+  date           DateTime      @default(now())
+  dueDate        DateTime?
+  status         InvoiceStatus @default(DRAFT)
+  discountAmount Decimal       @default(0) @db.Decimal(18, 2)
+  taxPercent     Decimal       @default(11) @db.Decimal(5, 2)
+  notes          String        @default("")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  project        Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items          InvoiceItem[]
+
+  @@index([projectId])
+}
+
+model InvoiceItem {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  order       Int
+  description String
+  qty         Decimal @db.Decimal(18, 3)
+  unit        String
+  unitPrice   Decimal @db.Decimal(18, 2)
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+model Bast {
+  id               String     @id @default(cuid())
+  projectId        String
+  number           String
+  title            String     @default("Berita Acara Serah Terima Pekerjaan")
+  date             DateTime   @default(now())
+  secondPartyName  String     @default("") // penerima (pihak kedua / klien)
+  secondPartyTitle String     @default("")
+  progressPercent  Decimal    @default(100) @db.Decimal(5, 2)
+  statement        String     @default("")
+  notes            String     @default("")
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  project          Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items            BastItem[]
+
+  @@index([projectId])
+}
+
+model BastItem {
+  id          String  @id @default(cuid())
+  bastId      String
+  order       Int
+  description String
+  volume      Decimal @db.Decimal(18, 3)
+  unit        String
+  remark      String  @default("Baik / Selesai")
+  bast        Bast    @relation(fields: [bastId], references: [id], onDelete: Cascade)
+
+  @@index([bastId])
+}

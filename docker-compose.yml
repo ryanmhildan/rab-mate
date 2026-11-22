@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rabmate
+      POSTGRES_PASSWORD: rabmate
+      POSTGRES_DB: rabmate
+    ports:
+      - "5433:5432"
+    volumes:
+      - rabmate_pg:/var/lib/postgresql/data
+volumes:
+  rabmate_pg:

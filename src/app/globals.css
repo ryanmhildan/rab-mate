@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #d9ebff;
+  --color-brand-500: #2f7cf6;
+  --color-brand-600: #1d63e0;
+  --color-brand-700: #1a4fb5;
+  --color-brand-900: #173a74;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* ---------- Dokumen cetak (A4) ---------- */
+.doc-page {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 12mm 16mm 16mm;
+  margin: 0 auto;
+  background: white;
+  color: #111;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11pt;
+  line-height: 1.4;
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.doc-table th,
+.doc-table td {
+  border: 1px solid #333;
+  padding: 4px 6px;
+  vertical-align: top;
+}
+.doc-table th {
+  background: #f1f1f1;
+  font-weight: bold;
+  text-align: center;
+}
+.doc-table thead {
+  display: table-header-group;
+}
+.doc-table tr {
+  break-inside: avoid;
+}
+
+.stamp {
+  mix-blend-mode: multiply;
+}
+
+/* Margin di @page agar halaman lanjutan (tabel panjang) tetap bermargin */
+@page {
+  size: A4;
+  margin: 12mm 15mm 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .doc-page {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    box-shadow: none !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
