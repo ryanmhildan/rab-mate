@@ -23,7 +23,7 @@ cp .env.example .env      # isi SESSION_SECRET
 npm install
 npm run db:up             # Postgres 17 via Docker di port 5433
 npx prisma migrate dev
-npm run dev               # http://localhost:3000
+npm run dev               # http://localhost:4280
 ```
 
 ## Struktur

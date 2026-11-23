@@ -4,7 +4,7 @@ import { bulanRomawi } from "./format";
 
 export type DocType = "RAB" | "INV" | "BAST";
 
-/** Format: 001/RAB/KODE/XI/2026 — urut per perusahaan per tahun. Nomor tetap bisa diedit user. */
+/** Format: 001/RAB/KODE/XI/2026, urut per perusahaan per tahun. Nomor tetap bisa diedit user. */
 export async function nextDocNumber(companyId: string, docCode: string, type: DocType, date = new Date()) {
   const start = new Date(date.getFullYear(), 0, 1);
   const end = new Date(date.getFullYear() + 1, 0, 1);

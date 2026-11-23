@@ -43,3 +43,11 @@ next-env.d.ts
 
 /src/generated/prisma
 /storage
+
+# tasteskill: browser profiles and check output
+.taste-skill/chrome-*
+.taste-skill/consistency-*
+.taste-skill/*.txt
+
+# sisa percobaan tasteskill (profil Chrome, screenshot)
+.taste-skill/

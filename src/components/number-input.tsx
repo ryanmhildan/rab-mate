@@ -43,7 +43,7 @@ export function NumberInput({
       }}
       onBlur={() => setDraft(null)}
       className={cn(
-        "w-full rounded-md border-0 bg-transparent px-2 py-1.5 text-right text-sm tabular-nums ring-1 ring-transparent hover:ring-slate-200 focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none",
+        "w-full min-h-9 rounded-[5px] border border-transparent bg-transparent px-2 py-1.5 text-right text-sm text-ink tabular-nums transition-colors hover:border-line focus:border-brand-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-600/20",
         className,
       )}
     />
