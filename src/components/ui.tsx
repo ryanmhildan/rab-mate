@@ -6,17 +6,18 @@ export function cn(...c: (string | false | null | undefined)[]) {
 }
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "ink" | "cta";
-// Biru untuk aksi biasa; oranye (cta) hanya untuk ajakan utama di landing.
+// Sama dengan landing: aksi utama = pill slate-900 (terbalik otomatis di mode gelap).
+// Tanpa bayangan berwarna; pill hanya untuk tombol, input dan kartu punya radius sendiri (R-11).
 const variants: Record<Variant, string> = {
-  primary: "bg-brand-600 text-white shadow-[0_6px_16px_-6px_rgb(37_99_235/0.55)] hover:bg-brand-700 active:bg-brand-900",
-  cta: "bg-cta text-cta-ink shadow-[0_8px_20px_-8px_rgb(234_88_12/0.6)] hover:bg-cta-hover active:brightness-95",
-  ink: "bg-ink text-paper hover:bg-ink-soft active:bg-black",
-  secondary: "bg-surface/80 text-ink border border-line backdrop-blur hover:border-brand-200 hover:bg-surface active:bg-paper-deep",
-  ghost: "text-slate-700 hover:bg-surface/70 active:bg-line",
+  primary: "bg-slate-900 text-slate-50 hover:bg-slate-800 active:bg-slate-700",
+  cta: "bg-cta text-cta-ink hover:bg-cta-hover active:brightness-95",
+  ink: "bg-slate-900 text-slate-50 hover:bg-slate-800 active:bg-slate-700",
+  secondary: "bg-surface text-ink border border-line hover:border-slate-300 hover:bg-paper active:bg-paper-deep",
+  ghost: "text-slate-700 hover:bg-slate-100 hover:text-ink active:bg-slate-200",
   danger: "bg-surface text-red-700 border border-red-200 hover:bg-red-50 hover:border-red-300 active:bg-red-100",
 };
 const btnBase =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-ctl px-4 text-sm font-semibold transition-[background-color,border-color,transform,box-shadow] duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:opacity-45 disabled:active:scale-100";
+  "inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition-[background-color,border-color,transform] duration-200 active:scale-[0.98] disabled:opacity-45 disabled:active:scale-100";
 
 export function Button({ variant = "primary", className, ...p }: ComponentProps<"button"> & { variant?: Variant }) {
   return <button className={cn(btnBase, variants[variant], className)} {...p} />;
@@ -27,7 +28,7 @@ export function LinkButton({ variant = "primary", className, ...p }: ComponentPr
 }
 
 const field =
-  "block w-full min-h-10 rounded-ctl border border-line bg-surface/90 px-3 py-2 text-sm text-ink placeholder:text-slate-500 transition-colors hover:border-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-paper";
+  "block w-full min-h-11 rounded-ctl border border-line bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-slate-500 transition-colors hover:border-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-paper";
 
 export function Input({ className, ...p }: ComponentProps<"input">) {
   return <input className={cn(field, className)} {...p} />;
@@ -50,7 +51,8 @@ export function Field({ label, hint, children, className }: { label: string; hin
 }
 
 export function Card({ className, ...p }: ComponentProps<"div">) {
-  return <div className={cn("glass rounded-card", className)} {...p} />;
+  // kartu padat dengan garis tipis; kaca hanya untuk shell navigasi (R-10)
+  return <div className={cn("rounded-card border border-line bg-surface", className)} {...p} />;
 }
 
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
@@ -62,12 +64,16 @@ export function SectionTitle({ children, aside }: { children: ReactNode; aside?:
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+/** Judul halaman. `accent`: satu frasa serif miring setelah judul, motif yang sama dengan headline landing. */
+export function PageHeader({ title, accent, subtitle, actions }: { title: string; accent?: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {subtitle && <div className="mb-1.5 text-sm text-slate-600">{subtitle}</div>}
-        <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-ink sm:text-[32px]">{title}</h1>
+        {subtitle && <div className="mb-2 text-sm text-slate-600">{subtitle}</div>}
+        <h1 className="text-[30px] font-semibold leading-[1.1] tracking-tight text-ink sm:text-[38px]">
+          {title}
+          {accent && <span className="font-serif font-normal italic tracking-normal text-slate-700"> {accent}</span>}
+        </h1>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

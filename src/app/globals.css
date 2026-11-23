@@ -2,6 +2,7 @@
 
 @theme inline {
   --font-sans: var(--font-jakarta);
+  --font-serif: var(--font-instrument), Georgia, serif;
 }
 
 /* Tema "Biru glass modern" (ui-ux-pro-max, design-system/rab-mate/MASTER.md):

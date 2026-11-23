@@ -19,7 +19,7 @@ export default async function InvoicesPage() {
 
   return (
     <>
-      <PageHeader title="Invoice" subtitle="Semua tagihan dari seluruh proyek. Buat invoice baru dari halaman proyek." />
+      <PageHeader title="Invoice" accent="per termin" subtitle="Semua tagihan dari seluruh proyek. Buat invoice baru dari halaman proyek." />
       {invoices.length === 0 ? (
         <EmptyState title="Belum ada invoice">Buka sebuah proyek, lalu klik &ldquo;Buat invoice&rdquo;.</EmptyState>
       ) : (

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DimLine } from "@/components/motion";
 import { Badge, Card, EmptyState, LinkButton, PageHeader, SectionTitle } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { rupiah, tanggal } from "@/lib/format";
+import { rupiah, tanggal, terbilang } from "@/lib/format";
 import { invoiceTotals, rabTotals } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Ringkasan" };
@@ -29,6 +28,7 @@ export default async function Dashboard() {
   const open = withTotals.filter((i) => i.status !== "LUNAS");
   const outstanding = open.reduce((s, i) => s + i.total, 0);
   const paid = withTotals.filter((i) => i.status === "LUNAS").reduce((s, i) => s + i.total, 0);
+  const activeProjects = projects.filter((p) => p.status === "BERJALAN" || p.status === "DRAFT").length;
   const contract = projects.filter((p) => p.status !== "BATAL").reduce((s, p) => s + rabTotals(p.rab).total, 0);
 
   const setupMissing = [
@@ -41,9 +41,9 @@ export default async function Dashboard() {
   return (
     <>
       <PageHeader
-        title={`Halo, ${user.name.split(" ")[0]}`}
+        title={`Halo, ${user.name.split(" ")[0]}.`}
+        accent="Ini posisi tagihan Anda."
         subtitle={company.name}
-        actions={<LinkButton href="/app/projects/new">Buat proyek & RAB</LinkButton>}
       />
 
       {setupMissing.length > 0 && (
@@ -58,24 +58,29 @@ export default async function Dashboard() {
         </Link>
       )}
 
-      {/* Fokus layar: berapa uang yang masih harus ditagih, dan tagihan mana */}
-      <section aria-labelledby="piutang" className="mb-12">
-        <p id="piutang" className="text-sm font-semibold text-slate-600">Belum lunas</p>
-        <p className="mt-1 text-[40px] font-semibold leading-none tracking-tight text-ink tabular sm:text-5xl">{rupiah(outstanding)}</p>
-        <DimLine className="mt-4 max-w-md" />
-        <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
-          <div className="flex gap-2">
-            <dt className="text-slate-600">Sudah diterima</dt>
-            <dd className="font-bold tabular">{rupiah(paid)}</dd>
+      {/* Baris atas: fokus (belum lunas) di panel gelap, ringkasan proyek di kartu terang */}
+      <div className="mb-10 grid gap-4 *:min-w-0 lg:grid-cols-[2fr_1fr]">
+        <section aria-labelledby="piutang" className="overflow-hidden rounded-[24px] bg-[#0f172a] p-6 text-white sm:p-8 dark:bg-[#17233d] dark:ring-1 dark:ring-white/10">
+          <p id="piutang" className="text-sm font-semibold text-[#cbd5e1]">Belum lunas</p>
+          <p className="mt-2 text-[40px] font-semibold leading-none tracking-tight tabular sm:text-[56px]">{rupiah(outstanding)}</p>
+          <p className="mt-3 max-w-2xl font-serif text-lg italic leading-snug text-[#cbd5e1]">{terbilang(outstanding)}</p>
+          <p className="mt-6 text-sm text-[#94a3b8]">
+            Sudah diterima <span className="font-semibold text-white tabular">{rupiah(paid)}</span>
+          </p>
+        </section>
+        <section aria-labelledby="proyek-aktif" className="flex flex-col justify-between gap-6 rounded-[24px] border border-line bg-surface p-6 sm:p-8">
+          <div>
+            <p id="proyek-aktif" className="text-sm font-semibold text-slate-600">Proyek aktif</p>
+            <p className="mt-2 text-[40px] font-semibold leading-none tracking-tight text-ink tabular">{activeProjects}</p>
           </div>
-          <div className="flex gap-2">
-            <dt className="text-slate-600">Nilai RAB proyek aktif</dt>
-            <dd className="font-bold tabular">{rupiah(contract)}</dd>
+          <div>
+            <p className="text-sm text-slate-600">Nilai RAB proyek aktif</p>
+            <p className="text-lg font-semibold text-ink tabular">{rupiah(contract)}</p>
           </div>
-        </dl>
-      </section>
+        </section>
+      </div>
 
-      <div className="grid gap-10 *:min-w-0 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid gap-10 *:min-w-0">
         <section>
           <SectionTitle aside={<Link href="/app/invoices" className="text-sm font-semibold text-slate-700 hover:text-ink">Semua invoice</Link>}>
             Tagihan yang perlu ditindaklanjuti
@@ -123,8 +128,8 @@ export default async function Dashboard() {
               <LinkButton href="/app/projects/new" className="mt-4">Buat proyek pertama</LinkButton>
             </EmptyState>
           ) : (
-            <ul className="space-y-2">
-              {projects.slice(0, 5).map((p) => (
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {projects.slice(0, 6).map((p) => (
                 <li key={p.id}>
                   <Link href={`/app/projects/${p.id}`} className="block rounded-card border border-line bg-surface px-5 py-4 transition-colors hover:border-slate-400">
                     <div className="flex items-start justify-between gap-3">

@@ -1,46 +1,197 @@
+<div align="center">
+
 # RAB Mate
 
-SaaS untuk menyusun **RAB**, menerbitkan **Invoice** (termin) dan **BAST**, dengan **kop surat, cap, dan tanda tangan** milik masing-masing perusahaan.
+**RAB, invoice, dan BAST dalam satu alur, dengan kop dan cap perusahaan Anda sendiri.**
 
-## Fitur MVP
+Aplikasi web untuk kontraktor dan jasa interior: susun Rencana Anggaran Biaya, tagih per termin, lalu serahkan pekerjaan dengan Berita Acara Serah Terima. Semuanya tercetak rapi di kertas A4 dengan identitas perusahaan masing-masing.
 
-- Daftar/masuk; setiap akun punya satu perusahaan (tenant). Semua data terisolasi per perusahaan.
-- **Kop & Cap Perusahaan**: data perusahaan, rekening, penandatangan, unggah logo / kop utuh / cap / tanda tangan (PNG/JPG/WEBP, maks 2 MB, disimpan di database).
-- **Proyek → RAB**: kelompok pekerjaan (A, B, C…), item (uraian, volume, satuan, harga satuan), subtotal, diskon, PPN, terbilang.
-- **Invoice** dari RAB: termin % (mis. DP 30%), salin semua item RAB, atau kosong. Status Draft/Terkirim/Lunas/Batal; ringkasan sudah ditagih dan sudah lunas per proyek.
-- **BAST** dari RAB: pihak pertama (perusahaan) & pihak kedua (klien), item terisi dari RAB.
-- **Cetak / PDF** A4 lewat browser (`/print/...`), cap dan tanda tangan bisa dinyalakan/dimatikan.
-- Penomoran otomatis: `001/RAB/KODE/XI/2026`, `001/INV/...`, `001/BAST/...` (tetap bisa diedit).
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 
-## Stack
+[Tangkapan layar](#tangkapan-layar) · [Fitur](#fitur) · [Tech stack](#tech-stack) · [Memulai](#memulai) · [Arsitektur](#arsitektur) · [Roadmap](#roadmap)
 
-Next.js 16 (App Router, Server Actions) · TypeScript · Tailwind CSS 4 · Prisma 7 + PostgreSQL · sesi JWT (`jose`) di cookie httpOnly.
+<img src="docs/screenshots/landing.png" alt="Halaman depan RAB Mate" width="900" />
 
-## Menjalankan lokal
+</div>
+
+---
+
+## Tentang
+
+Banyak kontraktor kecil masih menyusun RAB di spreadsheet, lalu mengetik ulang angka yang sama untuk invoice dan BAST. Setiap salin-tempel membuka peluang salah hitung, dan setiap dokumen perlu kop, cap, serta tanda tangan yang ditempel manual.
+
+RAB Mate membalik alurnya: **RAB adalah sumber data**. Invoice termin dan BAST diturunkan langsung dari RAB, sehingga volume, harga satuan, PPN, dan terbilang selalu konsisten. Setiap perusahaan mengunggah kop, logo, cap, dan tanda tangannya sekali, lalu semua dokumen tercetak dengan identitas itu.
+
+> **Coba langsung:** jalankan secara lokal (lihat [Memulai](#memulai)), daftar akun, isi kop & cap, lalu buat proyek pertama. Halaman depan juga memuat demo RAB interaktif yang bisa dicoba tanpa akun.
+
+## Tangkapan layar
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/dashboard.png" alt="Ringkasan tagihan" /><br /><b>Ringkasan</b> — total belum lunas lengkap dengan terbilang, proyek aktif, dan tagihan yang perlu ditindaklanjuti.</td>
+    <td width="50%"><img src="docs/screenshots/rab-editor.png" alt="Editor RAB" /><br /><b>Editor RAB</b> — kelompok pekerjaan, item, volume, dan harga satuan; total dihitung ulang seketika.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/project.png" alt="Halaman proyek" /><br /><b>Proyek</b> — satu RAB, lalu invoice termin dan BAST yang diturunkan darinya.</td>
+    <td width="50%"><img src="docs/screenshots/settings.png" alt="Pengaturan kop dan cap" /><br /><b>Kop &amp; cap</b> — data perusahaan, rekening, penandatangan, serta unggah logo, kop, cap, dan tanda tangan.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/invoice-print.png" alt="Cetak invoice" /><br /><b>Invoice A4</b> — siap cetak atau simpan sebagai PDF, dengan cap dan tanda tangan.</td>
+    <td width="50%"><img src="docs/screenshots/bast-print.png" alt="Cetak BAST" /><br /><b>BAST A4</b> — pihak pertama dan kedua terisi otomatis dari data proyek.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/landing-dark.png" alt="Halaman depan mode gelap" /><br /><b>Mode gelap</b> — tema terang dan gelap, tersimpan per perangkat.</td>
+    <td width="50%"><img src="docs/screenshots/rab-editor-dark.png" alt="Editor RAB mode gelap" /><br /><b>Editor RAB, mode gelap</b> — dokumen cetak tetap berlatar putih.</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/features.png" alt="Bagian fitur di halaman depan" /><br /><b>Halaman depan</b> — fitur, alur kerja, pratinjau kop, dan FAQ.</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/landing-mobile.png" alt="Halaman depan di ponsel" width="260" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/dashboard-mobile.png" alt="Ringkasan di ponsel" width="260" />
+  <br />
+  <sub>Tampilan ponsel: navigasi pindah ke bilah bawah.</sub>
+</p>
+
+## Fitur
+
+### Dokumen
+
+- **RAB bertingkat** — kelompok pekerjaan (A, B, C, ...) berisi item dengan uraian, volume, satuan, dan harga satuan. Subtotal, diskon, PPN, total, dan terbilang dihitung otomatis.
+- **Invoice per termin** — buat dari persentase RAB (mis. DP 30%), salin semua item RAB, atau mulai kosong. Status Draft, Terkirim, Lunas, dan Batal, dengan ringkasan sudah ditagih dan sudah lunas per proyek.
+- **BAST** — berita acara serah terima dengan pihak pertama (perusahaan) dan pihak kedua (klien); item terisi dari RAB.
+- **Penomoran otomatis** — format `001/RAB/KODE/XI/2026`, `001/INV/...`, `001/BAST/...`, tetap bisa diedit.
+
+### Identitas perusahaan
+
+- **Kop surat sendiri** — pakai kop utuh berupa gambar, atau susun dari logo dan data perusahaan.
+- **Cap dan tanda tangan** — diunggah sekali (PNG, JPG, atau WEBP, maks. 2 MB), bisa dinyalakan atau dimatikan saat mencetak.
+- **Rekening dan penandatangan** — tampil otomatis di invoice dan blok tanda tangan.
+
+### Cetak
+
+- **A4 siap PDF** — halaman cetak khusus untuk RAB, invoice, dan BAST, lewat dialog cetak browser.
+- **Selalu terang** — dokumen tetap hitam di atas putih walau aplikasi dalam mode gelap.
+
+### Pengalaman pakai
+
+- **Multi-tenant** — setiap akun terikat ke satu perusahaan; semua data terisolasi per perusahaan.
+- **Simpan dengan aman** — bilah simpan melayang menampilkan total dan status, dan browser memperingatkan bila ada perubahan belum disimpan.
+- **Responsif** — navigasi atas di desktop, bilah bawah di ponsel, target sentuh minimal 44 px.
+- **Mode terang dan gelap** — tanpa kedip saat memuat halaman, mengikuti preferensi sistem pada kunjungan pertama.
+
+## Tech stack
+
+| Lapisan | Teknologi |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Server Actions, `proxy.ts`) |
+| UI | React 19, Tailwind CSS 4, Motion |
+| Bahasa | TypeScript 5 |
+| Database | PostgreSQL 17 (Docker), Prisma 7 dengan `@prisma/adapter-pg` |
+| Autentikasi | Sesi JWT (`jose`) di cookie httpOnly, kata sandi `bcryptjs` |
+| Validasi | Zod 4 |
+| Penyimpanan berkas | Kolom `Bytes` di Postgres, disajikan lewat `/api/assets/[id]` |
+
+## Memulai
+
+### Prasyarat
+
+- Node.js 20 atau lebih baru
+- Docker (untuk PostgreSQL lokal)
+
+### Instalasi
 
 ```bash
-cp .env.example .env      # isi SESSION_SECRET
+# 1. Kloning repositori
+git clone https://github.com/ryanmhildan/rab-mate.git
+cd rab-mate
+
+# 2. Siapkan variabel lingkungan, lalu isi SESSION_SECRET
+cp .env.example .env
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+
+# 3. Pasang dependensi (otomatis menjalankan prisma generate)
 npm install
-npm run db:up             # Postgres 17 via Docker di port 5433
+
+# 4. Jalankan PostgreSQL 17 di port 5433
+npm run db:up
+
+# 5. Terapkan migrasi database
 npx prisma migrate dev
-npm run dev               # http://localhost:4280
+
+# 6. Jalankan server pengembangan
+npm run dev
 ```
 
-## Struktur
+Buka [http://localhost:4280](http://localhost:4280), daftar akun, lalu lengkapi **Kop & cap** sebelum membuat proyek.
+
+### Script
+
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run dev` | Server pengembangan di port 4280 |
+| `npm run build` | Build produksi |
+| `npm run start` | Jalankan hasil build di port 4280 |
+| `npm run lint` | Pemeriksaan ESLint |
+| `npm run typecheck` | Pemeriksaan tipe TypeScript |
+| `npm run db:up` | Nyalakan container PostgreSQL |
+| `npm run db:migrate` | Buat dan terapkan migrasi Prisma |
+
+## Arsitektur
 
 ```
-prisma/schema.prisma        model data (Company, Asset, Client, Project, Rab, Invoice, Bast, ...)
-src/lib/                    db, sesi, auth (requireSession), format Rupiah/terbilang, kalkulasi, penomoran
-src/app/(auth)/             login & register
-src/app/app/                dashboard, proyek + editor RAB, invoice, BAST, klien, pengaturan
-src/app/print/              halaman cetak A4 (RAB, invoice, BAST)
-src/components/doc/kop.tsx  kop surat & blok tanda tangan + cap
+rab-mate/
+├── prisma/
+│   └── schema.prisma          # Company, Asset, Client, Project, Rab, Invoice, Bast, ...
+├── src/
+│   ├── proxy.ts               # Penjaga rute: /app dan /print wajib masuk
+│   ├── app/
+│   │   ├── (site)/            # Halaman depan, demo RAB, pratinjau kop
+│   │   ├── (product)/
+│   │   │   ├── (auth)/        # Masuk dan daftar
+│   │   │   ├── app/           # Ringkasan, proyek + editor RAB, invoice, BAST, klien, kop & cap
+│   │   │   └── print/         # Halaman cetak A4 untuk RAB, invoice, BAST
+│   │   └── api/assets/[id]/   # Menyajikan logo, kop, cap, tanda tangan
+│   ├── components/
+│   │   ├── doc/kop.tsx        # Kop surat dan blok tanda tangan + cap
+│   │   ├── editor-kit.tsx     # Bilah simpan, tombol ikon, penjaga perubahan
+│   │   └── ui/                # Navbar, hero, komponen dasar
+│   └── lib/
+│       ├── auth.ts            # requireSession
+│       ├── calc.ts            # Subtotal, diskon, PPN, total
+│       ├── format.ts          # Rupiah, tanggal, terbilang
+│       └── numbering.ts       # Penomoran dokumen per perusahaan
+└── docker-compose.yml         # PostgreSQL 17 di port 5433
 ```
 
-## Langkah berikutnya (belum dibuat)
+### Keputusan desain
 
-- Paket langganan & payment gateway (Midtrans/Xendit), batas kuota per paket.
-- Undang anggota tim (model `Membership` sudah mendukung banyak user per perusahaan).
-- Penyimpanan gambar di object storage (S3/R2) bila ukuran data membesar.
-- Ekspor PDF di server (mis. Playwright) untuk kirim invoice via email/WhatsApp.
-- Master harga satuan / AHSP, duplikasi RAB, revisi RAB.
+- **RAB sebagai satu sumber data.** Invoice dan BAST menyalin item dari RAB saat dibuat, lalu bisa diedit sendiri. Revisi RAB tidak mengubah dokumen yang sudah terbit.
+- **Uang disimpan sebagai angka desimal, dihitung di satu tempat.** Semua total lewat `src/lib/calc.ts`, sehingga layar dan dokumen cetak tidak pernah berbeda.
+- **Server Actions, tanpa REST API.** Mutasi berjalan di server dan selalu memeriksa `companyId` dari sesi, bukan dari input.
+- **Gambar di database.** Untuk MVP, kop dan cap disimpan sebagai `Bytes` agar deploy cukup satu Postgres. Pindah ke object storage tercatat di roadmap.
+- **Cetak lewat browser.** Halaman `/print/...` memakai CSS `@page A4`, jadi hasil "Simpan sebagai PDF" sama persis dengan yang dicetak.
+
+> **Catatan:** proyek ini memakai Next.js 16 yang punya perubahan besar dibanding versi sebelumnya (mis. `middleware.ts` menjadi `proxy.ts`, `params` asinkron). Baca dokumentasi di `node_modules/next/dist/docs/` sebelum mengubah kode.
+
+## Roadmap
+
+- [x] RAB bertingkat dengan PPN, diskon, dan terbilang
+- [x] Invoice termin dan BAST yang diturunkan dari RAB
+- [x] Kop, logo, cap, dan tanda tangan per perusahaan
+- [x] Cetak A4 siap PDF
+- [x] Mode terang dan gelap, tampilan ponsel
+- [ ] Paket langganan dan payment gateway (Midtrans / Xendit)
+- [ ] Undang anggota tim ke satu perusahaan
+- [ ] Ekspor PDF di server dan kirim invoice lewat email
+- [ ] Master harga satuan dan AHSP, duplikasi serta revisi RAB
+- [ ] Penyimpanan gambar di object storage (S3 / R2)
+- [ ] Halaman Kebijakan Privasi dan Syarat Layanan

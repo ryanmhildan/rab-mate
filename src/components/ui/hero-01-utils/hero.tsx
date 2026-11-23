@@ -1,12 +1,9 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { easeOut } from "@/components/motion";
-
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-hero-serif" });
 
 /** Pengganti avatar: dokumen yang dihasilkan dari satu RAB (bukan foto pelanggan, karena belum ada pelanggan nyata). */
 export type AvatarList = { label: string; icon: ReactNode; tone: string };
@@ -41,7 +38,7 @@ export default function HeroSection({
   const words = title.split(" ");
 
   return (
-    <section className={`${serif.variable} relative isolate overflow-hidden`} aria-labelledby="hero-title">
+    <section className="relative isolate overflow-hidden" aria-labelledby="hero-title">
       {/* latar gradasi pastel biru ke krem, seperti hero-01 */}
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         <div className="absolute inset-0 bg-[linear-gradient(115deg,#e8f0ff_0%,#f6f8fc_45%,#fdf6ea_100%)] dark:bg-[linear-gradient(115deg,#0d1b36_0%,#0b1120_50%,#1a1508_100%)]" />
@@ -61,7 +58,7 @@ export default function HeroSection({
             ))}
           </motion.span>
           <motion.span
-            className="mt-1 block font-[family-name:var(--font-hero-serif)] font-normal italic tracking-normal text-slate-700"
+            className="mt-1 block font-serif font-normal italic tracking-normal text-slate-700"
             variants={blur}
             initial="hidden"
             animate="show"

@@ -13,7 +13,7 @@ export default async function NewProjectPage() {
 
   return (
     <>
-      <PageHeader title="Proyek baru" subtitle="Setelah disimpan, Anda langsung masuk ke editor RAB." />
+      <PageHeader title="Proyek" accent="baru" subtitle="Setelah disimpan, Anda langsung masuk ke editor RAB." />
       <Card className="max-w-2xl p-6">
         <ProjectForm action={createProject} clients={clients} submitLabel="Buat proyek & susun RAB" />
       </Card>

@@ -1,43 +1,32 @@
-import Link from "next/link";
-import { Logo } from "../../(site)/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { requireSession } from "@/lib/auth";
 import { logout } from "../(auth)/actions";
-import { MobileNav } from "./mobile-nav";
-import { NavLinks } from "./nav-links";
+import { AppHeader } from "./app-header";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, company } = await requireSession();
 
   const logoutForm = (
-    <form action={logout} className="mt-2">
-      <button className="min-h-10 text-sm font-semibold text-slate-600 underline-offset-2 hover:text-red-700 hover:underline">Keluar</button>
+    <form action={logout}>
+      <button className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-700">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />
+        </svg>
+        Keluar
+      </button>
     </form>
   );
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="no-print sticky top-0 hidden h-screen w-68 shrink-0 p-3 md:flex">
-        <div className="glass flex w-full flex-col rounded-[22px] py-5">
-          <div className="mb-8 flex items-center justify-between gap-2 pl-6 pr-4">
-            <Link href="/app" className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-ink">
-              <Logo size={30} />
-              RAB Mate
-            </Link>
-            <ThemeToggle />
-          </div>
-          <NavLinks id="desktop" />
-          <div className="mx-3 mt-auto rounded-2xl bg-surface/70 px-4 py-3 text-sm ring-1 ring-line">
-            <p className="truncate font-semibold text-ink">{company.name}</p>
-            <p className="truncate text-slate-600">{user.email}</p>
-            {logoutForm}
-          </div>
-        </div>
-      </aside>
+    <div className="relative isolate min-h-screen">
+      {/* sapuan pastel biru ke krem, sama dengan hero landing */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[520px]" aria-hidden="true">
+        <div className="absolute inset-0 bg-[linear-gradient(115deg,#e8f0ff_0%,#f6f8fc_45%,#fdf6ea_100%)] dark:bg-[linear-gradient(115deg,#0d1b36_0%,#0b1120_50%,#1a1508_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-b from-transparent to-paper" />
+      </div>
 
-      <MobileNav companyName={company.name} logoutSlot={logoutForm} />
+      <AppHeader companyName={company.name} email={user.email} logoutSlot={logoutForm} />
 
-      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-8 sm:px-6 md:px-10 md:py-10">{children}</main>
+      <main className="mx-auto w-full min-w-0 max-w-7xl px-4 pb-32 pt-4 sm:px-8 md:pb-16 md:pt-8">{children}</main>
     </div>
   );
 }

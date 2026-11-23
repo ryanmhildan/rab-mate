@@ -14,7 +14,7 @@ export default async function SettingsPage(props: PageProps<"/app/settings">) {
 
   return (
     <>
-      <PageHeader title="Kop & Cap Perusahaan" subtitle="Identitas ini dipakai di semua RAB, Invoice, dan BAST Anda." />
+      <PageHeader title="Kop & cap" accent="perusahaan Anda" subtitle="Identitas ini dipakai di semua RAB, Invoice, dan BAST Anda." />
 
       {welcome && (
         <div className="mb-6 rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-900 ring-1 ring-brand-100">

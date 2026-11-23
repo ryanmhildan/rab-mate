@@ -18,7 +18,7 @@ export function PrintToolbar({ backHref, hasStamp, hasSignature }: { backHref: s
   };
 
   return (
-    <div className="no-print sticky top-0 z-10 bg-gradient-to-r from-brand-700 to-brand-900 font-sans text-white">
+    <div className="no-print sticky top-0 z-10 bg-[#0f172a] font-sans text-white">
       <div className="mx-auto flex max-w-[210mm] flex-wrap items-center gap-x-5 gap-y-2 px-3 py-2.5 text-sm">
         <a href={backHref} className="inline-flex min-h-10 items-center font-semibold text-white/80 hover:text-white">
           ← Kembali ke editor

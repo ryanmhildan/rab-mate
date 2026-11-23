@@ -17,7 +17,7 @@ export default async function ClientsPage() {
 
   return (
     <>
-      <PageHeader title="Klien" subtitle="Pemberi kerja yang namanya tampil di RAB, invoice, dan BAST." />
+      <PageHeader title="Klien" accent="dan pemberi kerja" subtitle="Pemberi kerja yang namanya tampil di RAB, invoice, dan BAST." />
       <div className="grid gap-6 *:min-w-0 lg:grid-cols-[1fr_420px]">
         <div>
           {clients.length === 0 ? (

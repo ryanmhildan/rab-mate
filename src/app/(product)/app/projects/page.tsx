@@ -22,7 +22,7 @@ export default async function ProjectsPage() {
 
   return (
     <>
-      <PageHeader title="Proyek" subtitle="Setiap proyek punya satu RAB, lalu invoice dan BAST turunannya." actions={<LinkButton href="/app/projects/new">+ Proyek baru</LinkButton>} />
+      <PageHeader title="Proyek" accent="dan RAB-nya" subtitle="Setiap proyek punya satu RAB, lalu invoice dan BAST turunannya." actions={<LinkButton href="/app/projects/new">Buat proyek baru</LinkButton>} />
       {projects.length === 0 ? (
         <EmptyState title="Belum ada proyek">
           <LinkButton href="/app/projects/new" className="mt-3">Buat proyek pertama</LinkButton>

@@ -63,16 +63,20 @@ export function SaveBar({
   extra?: ReactNode;
 }) {
   return (
-    <div className="no-print fixed inset-x-0 bottom-0 z-20 md:left-68">
-      <div className="mx-auto max-w-6xl px-3 pb-3 sm:px-6 md:px-10">
-        <div className="flex flex-wrap items-center gap-3 rounded-card bg-gradient-to-r from-brand-700 to-brand-900 px-4 py-3 text-white shadow-[0_18px_40px_-16px_rgba(30,58,138,0.6)] sm:px-5">
+    <div className="no-print fixed inset-x-0 bottom-24 z-20 md:bottom-0">
+      <div className="mx-auto max-w-7xl px-3 pb-3 sm:px-8">
+        <div className="flex items-center gap-3 rounded-2xl bg-[#0f172a] px-4 py-3 text-white dark:bg-[#17233d] shadow-[0_16px_36px_-18px_rgb(15_23_42/0.55)] ring-1 ring-white/10 sm:px-5">
           {total !== undefined && (
             <div className="min-w-0">
               <p className="text-[11px] font-semibold text-white/60">{totalLabel}</p>
               <AnimatedRupiah value={total} className="block text-lg font-semibold tabular sm:text-xl" />
+              {/* ponsel: status singkat di bawah total, agar bilah tetap satu baris */}
+              <p className="truncate text-[11px] font-semibold sm:hidden" aria-live="polite">
+                {msg?.error ? <span className="text-red-300">Gagal disimpan</span> : msg?.ok ? <span className="text-emerald-300">Tersimpan</span> : dirty ? <span className="text-amber-200">Belum disimpan</span> : null}
+              </p>
             </div>
           )}
-          <div className="min-w-0 flex-1 text-sm" aria-live="polite">
+          <div className="hidden min-w-0 flex-1 text-sm sm:block" aria-live="polite">
             <AnimatePresence mode="wait" initial={false}>
               {msg?.error ? (
                 <motion.span key="err" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="font-semibold text-red-300">
@@ -93,14 +97,15 @@ export function SaveBar({
           <Link
             href={printHref}
             target="_blank"
-            className="inline-flex min-h-10 items-center gap-2 rounded-ctl border border-white/25 px-3.5 text-sm font-semibold hover:border-white/60 hover:bg-surface/5"
+            aria-label="Cetak"
+            className="ml-auto inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-white/25 px-3 text-sm font-semibold hover:border-white/60 hover:bg-white/5 sm:ml-0 sm:px-4"
             onClick={(e) => {
               if (dirty && !confirm("Ada perubahan yang belum disimpan. Tetap buka pratinjau cetak?")) e.preventDefault();
             }}
           >
-            <IconPrint /> Cetak
+            <IconPrint /> <span className="hidden sm:inline">Cetak</span>
           </Link>
-          <Button onClick={onSave} disabled={pending || (!dirty && !msg?.error)}>
+          <Button onClick={onSave} disabled={pending || (!dirty && !msg?.error)} className="shrink-0 !bg-brand-600 !text-white hover:!bg-brand-700">
             {pending ? "Menyimpan..." : saveLabel}
           </Button>
         </div>
