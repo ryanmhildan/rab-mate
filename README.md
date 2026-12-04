@@ -194,4 +194,4 @@ rab-mate/
 - [ ] Ekspor PDF di server dan kirim invoice lewat email
 - [ ] Master harga satuan dan AHSP, duplikasi serta revisi RAB
 - [ ] Penyimpanan gambar di object storage (S3 / R2)
-- [ ] Halaman Kebijakan Privasi dan Syarat Layanan
+- [x] Halaman Kebijakan Privasi dan Syarat Layanan

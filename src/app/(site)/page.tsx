@@ -288,6 +288,8 @@ export default function Home() {
             <a href="#fitur" className="hover:text-ink">Fitur</a>
             <a href="#alur" className="hover:text-ink">Cara kerja</a>
             <a href="#faq" className="hover:text-ink">FAQ</a>
+            <Link href="/privasi" className="hover:text-ink">Privasi</Link>
+            <Link href="/syarat" className="hover:text-ink">Syarat</Link>
             <Link href="/login" className="hover:text-ink">Masuk</Link>
           </nav>
         </div>

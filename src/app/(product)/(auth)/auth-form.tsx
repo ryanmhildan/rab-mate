@@ -41,14 +41,22 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         {pending ? "Memproses..." : mode === "login" ? "Masuk" : "Daftar gratis"}
       </Button>
 
+      {mode === "register" && (
+        <p className="text-center text-xs leading-relaxed text-slate-600">
+          Dengan mendaftar, Anda menyetujui{" "}
+          <Link href="/syarat" target="_blank" className="font-semibold text-slate-700 underline underline-offset-2 hover:text-ink">Syarat Layanan</Link> dan{" "}
+          <Link href="/privasi" target="_blank" className="font-semibold text-slate-700 underline underline-offset-2 hover:text-ink">Kebijakan Privasi</Link>.
+        </p>
+      )}
+
       <p className="text-center text-sm text-slate-600">
         {mode === "login" ? (
           <>
-            Belum punya akun? <Link href="/register" className="font-semibold text-brand-700 underline-offset-2 hover:underline">Daftar</Link>
+            Belum punya akun? <Link href="/register" className="font-semibold text-brand-700 dark:text-[#93c5fd] underline-offset-2 hover:underline">Daftar</Link>
           </>
         ) : (
           <>
-            Sudah punya akun? <Link href="/login" className="font-semibold text-brand-700 underline-offset-2 hover:underline">Masuk</Link>
+            Sudah punya akun? <Link href="/login" className="font-semibold text-brand-700 dark:text-[#93c5fd] underline-offset-2 hover:underline">Masuk</Link>
           </>
         )}
       </p>
