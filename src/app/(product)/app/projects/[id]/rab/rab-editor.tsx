@@ -10,6 +10,7 @@ import { Button, Card, Field, Input, Textarea } from "@/components/ui";
 import { lineTotal, summarize } from "@/lib/calc";
 import { money, terbilang } from "@/lib/format";
 import { saveRab, type RabPayload } from "./actions";
+import { ImportRabButton, type ImportedSection } from "./import-dialog";
 
 type Item = { key: string; description: string; volume: number; unit: string; unitPrice: number };
 type Section = { key: string; name: string; items: Item[] };
@@ -40,6 +41,8 @@ export function RabEditor({ projectId, initial }: { projectId: string; initial: 
   const [sections, setSections] = useState<Section[]>(() =>
     initial.sections.map((s) => ({ key: uid(), name: s.name, items: s.items.map((i) => ({ ...i, key: uid() })) })),
   );
+  // baris hasil impor AI yang ditandai "periksa"; tanda hilang begitu baris itu diubah
+  const [flagged, setFlagged] = useState<Set<string>>(() => new Set());
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState<SaveMsg>(null);
   const [pending, startTransition] = useTransition();
@@ -58,8 +61,27 @@ export function RabEditor({ projectId, initial }: { projectId: string; initial: 
     touch();
   };
   const updSection = (si: number, fn: (s: Section) => Section) => updSections((all) => all.map((s, i) => (i === si ? fn(s) : s)));
-  const updItem = (si: number, ii: number, patch: Partial<Item>) =>
+  const updItem = (si: number, ii: number, patch: Partial<Item>) => {
+    const key = sections[si]?.items[ii]?.key;
+    if (key && flagged.has(key)) setFlagged((f) => { const n = new Set(f); n.delete(key); return n; });
     updSection(si, (s) => ({ ...s, items: s.items.map((it, i) => (i === ii ? { ...it, ...patch } : it)) }));
+  };
+
+  function applyImport(imported: ImportedSection[], mode: "append" | "replace") {
+    const marks = new Set<string>();
+    const next: Section[] = imported.map((s) => ({
+      key: uid(),
+      name: s.name,
+      items: s.items.map(({ uncertain, ...it }) => {
+        const key = uid();
+        if (uncertain) marks.add(key);
+        return { ...it, key };
+      }),
+    }));
+    setFlagged((f) => (mode === "replace" ? marks : new Set([...f, ...marks])));
+    updSections((all) => (mode === "replace" ? next : [...all, ...next]));
+  }
+  const hasItems = sections.some((s) => s.items.some((i) => i.description.trim()));
 
   const totals = summarize(sections.flatMap((s) => s.items), meta.discountAmount, meta.taxPercent);
 
@@ -158,8 +180,10 @@ export function RabEditor({ projectId, initial }: { projectId: string; initial: 
                     <tbody>
                       <AnimatePresence initial={false}>
                         {s.items.map((it, ii) => (
-                          <motion.tr key={it.key} {...rowMotion} className="group border-t border-line/70">
-                            <td className="px-4 py-1 text-slate-600 tabular">{ii + 1}</td>
+                          <motion.tr key={it.key} {...rowMotion} className={`group border-t border-line/70 ${flagged.has(it.key) ? "bg-amber-50" : ""}`} title={flagged.has(it.key) ? "Hasil baca AI kurang yakin. Periksa baris ini." : undefined}>
+                            <td className="px-4 py-1 text-slate-600 tabular">
+                              {flagged.has(it.key) ? <span className="font-bold text-amber-800" aria-label={`${ii + 1}, perlu diperiksa`}>{ii + 1}!</span> : ii + 1}
+                            </td>
                             <td className="px-1 py-1">
                               <input
                                 value={it.description}
@@ -212,13 +236,23 @@ export function RabEditor({ projectId, initial }: { projectId: string; initial: 
 
       {sections.length === 0 && (
         <p className="rounded-card border border-dashed border-slate-300 px-6 py-8 text-center text-sm text-slate-600">
-          Belum ada kelompok pekerjaan. Tambahkan kelompok pertama, misalnya Pekerjaan Persiapan.
+          Belum ada kelompok pekerjaan. Tambahkan kelompok pertama, misalnya Pekerjaan Persiapan, atau impor dari foto penawaran lama.
         </p>
       )}
 
-      <Button type="button" variant="secondary" onClick={() => updSections((a) => [...a, { key: uid(), name: "", items: [blankItem()] }])}>
-        <IconPlus /> Tambah kelompok pekerjaan
-      </Button>
+      {flagged.size > 0 && (
+        <p role="status" className="rounded-card border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-white/10">
+          <b>{flagged.size} baris hasil impor perlu diperiksa</b> (bertanda kuning). Tanda hilang setelah baris diubah.{" "}
+          <button type="button" className="font-semibold underline underline-offset-2" onClick={() => setFlagged(new Set())}>Tandai semua sudah benar</button>
+        </p>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="secondary" onClick={() => updSections((a) => [...a, { key: uid(), name: "", items: [blankItem()] }])}>
+          <IconPlus /> Tambah kelompok pekerjaan
+        </Button>
+        <ImportRabButton projectId={projectId} hasItems={hasItems} onApply={applyImport} />
+      </div>
 
       <div className="grid gap-6 *:min-w-0 lg:grid-cols-[1fr_400px]">
         <Card className="p-5">

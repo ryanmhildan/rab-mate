@@ -11,8 +11,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      // gambar kop/cap maks 2 MB + overhead multipart
-      bodySizeLimit: "3mb",
+      // gambar kop/cap maks 2 MB; dokumen impor RAB (PDF) maks 10 MB, plus overhead multipart
+      bodySizeLimit: "11mb",
     },
   },
 };

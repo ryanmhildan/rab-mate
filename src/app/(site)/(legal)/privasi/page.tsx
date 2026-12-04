@@ -39,7 +39,7 @@ const sections: LegalSection[] = [
           <li><b>Dokumen:</b> proyek, RAB, invoice, dan BAST beserta item, harga, dan statusnya.</li>
         </ul>
         <p>
-          Kami tidak memasang iklan, pelacak pihak ketiga, atau alat analitik. Kami tidak meminta data kartu pembayaran.
+          Kami tidak memasang iklan, pelacak pihak ketiga, atau alat analitik. Kami tidak meminta data kartu pembayaran. File yang Anda impor lewat fitur AI tidak disimpan.
         </p>
       </>
     ),
@@ -93,6 +93,12 @@ const sections: LegalSection[] = [
         <p>
           Data disimpan di server dan basis data yang kami sewa dari penyedia infrastruktur. Penyedia itu hanya menyimpan data atas
           perintah kami. Kami membuka data kepada pihak lain hanya bila diwajibkan oleh hukum atau perintah pengadilan.
+        </p>
+        <p>
+          Bila Anda memakai fitur <b>Impor RAB dari foto/PDF</b>, file yang Anda pilih dikirim ke Google (Gemini API) untuk dibaca
+          tabelnya. RAB Mate tidak menyimpan file tersebut; yang tersimpan hanya baris pekerjaan yang Anda periksa lalu simpan.
+          Pemrosesan di sisi Google tunduk pada ketentuan Gemini API. Jangan unggah dokumen yang berisi data yang tidak boleh
+          dibagikan kepada pihak ketiga.
         </p>
       </>
     ),

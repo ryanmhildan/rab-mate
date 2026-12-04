@@ -70,6 +70,14 @@ RAB Mate membalik alurnya: **RAB adalah sumber data**. Invoice termin dan BAST d
 - **BAST** — berita acara serah terima dengan pihak pertama (perusahaan) dan pihak kedua (klien); item terisi dari RAB.
 - **Penomoran otomatis** — format `001/RAB/KODE/XI/2026`, `001/INV/...`, `001/BAST/...`, tetap bisa diedit.
 
+### Impor RAB dengan AI
+
+- **Foto atau PDF jadi RAB** — unggah penawaran lama, BoQ dari klien, atau nota toko bangunan. Gemini membaca tabelnya menjadi kelompok dan item.
+- **Keluaran terstruktur yang divalidasi** — model diminta JSON sesuai skema Zod, lalu hasilnya divalidasi ulang di server sebelum dipakai.
+- **Manusia tetap memutuskan** — hasil tampil sebagai pratinjau, masuk ke editor sebagai draf, dan baris yang kurang yakin ditandai kuning sampai diperiksa. Tidak ada yang tersimpan sebelum pengguna menekan Simpan RAB.
+- **Cek silang otomatis** — jumlah hasil baca dibandingkan dengan jumlah yang tercetak di dokumen.
+- **Hemat biaya** — foto diperkecil di browser sebelum diunggah, ada batas impor per jam per perusahaan, dan setiap panggilan mencatat model, latensi, serta jumlah token.
+
 ### Identitas perusahaan
 
 - **Kop surat sendiri** — pakai kop utuh berupa gambar, atau susun dari logo dan data perusahaan.
@@ -98,6 +106,7 @@ RAB Mate membalik alurnya: **RAB adalah sumber data**. Invoice termin dan BAST d
 | Database | PostgreSQL 17 (Docker), Prisma 7 dengan `@prisma/adapter-pg` |
 | Autentikasi | Sesi JWT (`jose`) di cookie httpOnly, kata sandi `bcryptjs` |
 | Validasi | Zod 4 |
+| AI | Google Gemini (`@google/genai`), keluaran JSON terstruktur |
 | Penyimpanan berkas | Kolom `Bytes` di Postgres, disajikan lewat `/api/assets/[id]` |
 
 ## Memulai
@@ -117,6 +126,8 @@ cd rab-mate
 # 2. Siapkan variabel lingkungan, lalu isi SESSION_SECRET
 cp .env.example .env
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+
+# Opsional: isi GEMINI_API_KEY untuk fitur impor RAB dari foto/PDF
 
 # 3. Pasang dependensi (otomatis menjalankan prisma generate)
 npm install
@@ -165,6 +176,7 @@ rab-mate/
 │   │   ├── editor-kit.tsx     # Bilah simpan, tombol ikon, penjaga perubahan
 │   │   └── ui/                # Navbar, hero, komponen dasar
 │   └── lib/
+│       ├── ai/extract-rab.ts  # Ekstraksi RAB dari foto/PDF dengan Gemini
 │       ├── auth.ts            # requireSession
 │       ├── calc.ts            # Subtotal, diskon, PPN, total
 │       ├── format.ts          # Rupiah, tanggal, terbilang
@@ -178,6 +190,7 @@ rab-mate/
 - **Uang disimpan sebagai angka desimal, dihitung di satu tempat.** Semua total lewat `src/lib/calc.ts`, sehingga layar dan dokumen cetak tidak pernah berbeda.
 - **Server Actions, tanpa REST API.** Mutasi berjalan di server dan selalu memeriksa `companyId` dari sesi, bukan dari input.
 - **Gambar di database.** Untuk MVP, kop dan cap disimpan sebagai `Bytes` agar deploy cukup satu Postgres. Pindah ke object storage tercatat di roadmap.
+- **AI sebagai pembuat draf, bukan penentu.** Impor tidak pernah menulis ke database. Hasilnya masuk ke state editor, sehingga validasi, penyimpanan, dan peringatan perubahan yang sudah ada ikut berlaku.
 - **Cetak lewat browser.** Halaman `/print/...` memakai CSS `@page A4`, jadi hasil "Simpan sebagai PDF" sama persis dengan yang dicetak.
 
 > **Catatan:** proyek ini memakai Next.js 16 yang punya perubahan besar dibanding versi sebelumnya (mis. `middleware.ts` menjadi `proxy.ts`, `params` asinkron). Baca dokumentasi di `node_modules/next/dist/docs/` sebelum mengubah kode.
@@ -191,6 +204,9 @@ rab-mate/
 - [x] Mode terang dan gelap, tampilan ponsel
 - [ ] Paket langganan dan payment gateway (Midtrans / Xendit)
 - [ ] Undang anggota tim ke satu perusahaan
+- [x] Impor RAB dari foto/PDF dengan Gemini
+- [ ] Set evaluasi akurasi ekstraksi impor RAB
+- [ ] RAG: saran harga satuan dari AHSP dengan pgvector
 - [ ] Ekspor PDF di server dan kirim invoice lewat email
 - [ ] Master harga satuan dan AHSP, duplikasi serta revisi RAB
 - [ ] Penyimpanan gambar di object storage (S3 / R2)

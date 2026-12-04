@@ -59,3 +59,8 @@ export const IconCheck = (p: P) => (
     <path d="M3 8.5l3 3 7-7" />
   </svg>
 );
+export const IconScan = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3M5 6h6M5 8h6M5 10h4" />
+  </svg>
+);
